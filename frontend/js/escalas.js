@@ -1,7 +1,17 @@
 let todosVoluntarios = [];
 let cultosAtuais = []; 
 
+// A tela abre no mês atual (o usuário pode trocar depois).
+function preencherMesAtual() {
+    const hoje = new Date();
+    const inputAno = document.getElementById('input-ano');
+    const inputMes = document.getElementById('input-mes');
+    if (inputAno) inputAno.value = hoje.getFullYear();
+    if (inputMes) inputMes.value = hoje.getMonth() + 1;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    preencherMesAtual();
     carregarMinisteriosParaEscala();
     carregarVoluntarios(); 
     carregarEscalas();
