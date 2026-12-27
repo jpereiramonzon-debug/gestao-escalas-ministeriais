@@ -1,126 +1,195 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestão de Escalas</title>
-    <link rel="stylesheet" href="css/style.css">
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 1000px; margin: 0 auto; background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        
-        .btn-voltar { display: block; width: fit-content; margin: 0 auto 20px; padding: 10px 20px; background: white; border: 1px solid #4a235a; border-radius: 4px; text-decoration: none; color: #4a235a; font-weight: 500; }
-
-        h1 { color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-        h2 { color: #34495e; margin-top: 30px; }
-        .gerar-escala-container { display: flex; gap: 15px; align-items: center; margin: 20px 0; padding: 20px; background: #ecf0f1; border-radius: 6px; flex-wrap: wrap; }
-        label { font-weight: bold; }
-        input[type="number"], select { padding: 10px; border: 1px solid #bdc3c7; border-radius: 4px; font-size: 16px; }
-        select { flex: 1; min-width: 200px; }
-        button { padding: 10px 20px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.3s; }
-        button:hover { background-color: #2980b9; }
-        
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
-        th { background-color: #f8f9fa; color: #2c3e50; font-weight: 600; text-transform: uppercase; font-size: 14px; }
-        tr:hover { background-color: #f1f5f8; }
-        
-        .vaga-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #ddd; }
-        .vaga-item:last-child { border-bottom: none; }
-        
-        .btn-editar { background-color: transparent; color: #333; border: 1px solid #ccc; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; transition: background 0.2s; }
-        .btn-editar:hover { background-color: #eee; }
-        
-        .btn-salvar-mes { background-color: #27ae60; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
-        .btn-salvar-mes:hover { background-color: #219150; }
-
-        .painel-acoes { margin-top: 30px; padding: 20px; background: #fdfdfd; border: 1px solid #e0e0e0; border-radius: 6px; }
-        .linha-acao { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; }
-        .linha-acao:last-child { border-bottom: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escalas — Portal IEQ</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="container">
-        <a href="index.html" class="btn-voltar">← Voltar ao Menu</a>
-        
-        <h1>Gerar Escala</h1>
-        
-        <div class="gerar-escala-container">
-            <label for="input-ano">Ano:</label>
-            <input type="number" id="input-ano" value="2026" style="width: 80px;">
 
-            <label for="input-mes">Mês:</label>
-            <input type="number" id="input-mes" value="11" min="1" max="12" style="width: 60px;">
+  <div id="mobile-overlay" class="mobile-overlay"></div>
 
-            <label for="select-ministerio-gerar">Ministério:</label>
-            <select id="select-ministerio-gerar" required>
+  <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">IEQ</div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name">Portal IEQ</div>
+        <div class="sidebar-brand-sub">Gestão de Escalas</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Menu</div>
+      <a href="index.html" class="nav-item" data-page="home">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M7 18v-6h6v6"/></svg></span>
+        <span class="nav-text">Início</span>
+      </a>
+      <a href="funcoes.html" class="nav-item" data-page="funcoes">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M5 17c0-2.76 2.24-5 5-5s5 2.24 5 5"/></svg></span>
+        <span class="nav-text">Funções</span>
+      </a>
+      <a href="ministerios.html" class="nav-item" data-page="ministerios">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="16" height="9" rx="1"/><path d="M5 9V6a1 1 0 011-1h8a1 1 0 011 1v3"/><path d="M10 3v3"/></svg></span>
+        <span class="nav-text">Ministérios</span>
+      </a>
+      <a href="voluntarios.html" class="nav-item" data-page="voluntarios">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><path d="M1 17c0-2.76 2.24-5 5-5h2"/><circle cx="14" cy="12" r="3"/><path d="M11 18.5c0-1.65 1.35-3 3-3s3 1.35 3 3"/></svg></span>
+        <span class="nav-text">Voluntários</span>
+      </a>
+      <a href="escalas.html" class="nav-item" data-page="escalas">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M14 2v4M6 2v4M3 9h14"/><path d="M7 13h2M11 13h2M7 16h2"/></svg></span>
+        <span class="nav-text">Escalas</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Recolher menu"></button>
+    </div>
+  </aside>
+
+  <div class="page-body">
+
+    <header class="topbar">
+      <button class="btn btn-secondary btn-sm btn-mobile-menu" id="btn-mobile-menu" aria-label="Abrir menu">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+      </button>
+      <div class="topbar-title">
+        Escalas
+        <span class="topbar-subtitle"> — Geração e gerenciamento de escalas mensais</span>
+      </div>
+    </header>
+
+    <main class="page-content page-content--wide">
+
+      <!-- Gerar escala -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M14 2v4M6 2v4M3 9h14"/></svg>
+            Gerar escala
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="inline-form">
+            <div class="form-group">
+              <label class="form-label" for="input-ano">Ano</label>
+              <input type="number" id="input-ano" class="form-control form-control--narrow"
+                     value="2026" min="2020" max="2099">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="input-mes">Mês</label>
+              <input type="number" id="input-mes" class="form-control form-control--narrow"
+                     value="11" min="1" max="12">
+            </div>
+            <div class="form-group" style="flex:1;min-width:200px;">
+              <label class="form-label" for="select-ministerio-gerar">Ministério</label>
+              <select id="select-ministerio-gerar" class="form-control" required>
                 <option value="">Carregando ministérios...</option>
-            </select>
-            <button onclick="gerarEscala()">Gerar Escala</button>
+              </select>
+            </div>
+            <div class="form-group" style="align-self:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="gerarEscala()">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></svg>
+                Gerar escala
+              </button>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <h2>Escalas Geradas</h2>
-        <table id="tabela-escalas">
+      <!-- Tabela de escalas -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M4 10h8M4 14h5"/></svg>
+            Escalas do período
+          </span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="tabela-escalas">
             <thead>
-                <tr>
-                    <th style="text-align: center;">Data/Horário</th>
-                    <th style="text-align: center;">Ministério</th>
-                    <th>Escala (Funções e Voluntários)</th>
-                    <th style="text-align: center;">Status</th>
-                </tr>
+              <tr>
+                <th class="col-center">Data / Horário</th>
+                <th class="col-center">Ministério</th>
+                <th>Funções e voluntários</th>
+                <th class="col-center">Status</th>
+              </tr>
             </thead>
-            <tbody id="tbody-escalas">
-                <!-- Preenchido via JS -->
-            </tbody>
-        </table>
-
-        <div class="painel-acoes" id="painel-acoes" style="display: none;">
-            <h3 style="margin-top: 0; color: #2c3e50;">Ações do Mês</h3>
-            <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Finalize a escala para travar edições e concluir o mês.</p>
-            <div id="lista-acoes-mes">
-                <!-- Preenchido via JS -->
-            </div>
+            <tbody id="tbody-escalas"></tbody>
+          </table>
         </div>
-    </div>
+      </div>
 
-    <!-- MODAL DE EDIÇÃO DA VAGA -->
-    <div id="modal-editar" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); align-items:center; justify-content:center; z-index: 1000;">
-        <div style="background:#fff; padding:25px; border-radius:8px; width:400px; max-width:90%; box-shadow: 0 5px 15px rgba(0,0,0,0.3);">
-            <h3 style="margin-top:0; color:#2c3e50;">Substituir Voluntário</h3>
-            <p id="edit-info" style="color:#555; background:#f9f9f9; padding:10px; border-radius:4px; border: 1px solid #eee;"></p>
-            
-            <label style="display:block; margin-bottom:8px; font-weight:bold;">Selecione o Voluntário:</label>
-            <select id="select-novo-voluntario" style="width:100%; margin-bottom:20px; padding:10px;"></select>
-            
-            <input type="hidden" id="edit-escala-id">
-            <input type="hidden" id="edit-ministerio-id">
-            <input type="hidden" id="edit-funcao">
-            
-            <div style="display:flex; justify-content:flex-end; gap:10px;">
-                <button onclick="fecharModal()" style="background-color:#95a5a6; color:white; border:none; padding:10px 15px; border-radius:4px; cursor:pointer;">Cancelar</button>
-                <button onclick="salvarEdicaoVaga()" style="background-color:#27ae60; color:white; border:none; padding:10px 15px; border-radius:4px; cursor:pointer; font-weight:bold;">Salvar Alteração</button>
-            </div>
+      <!-- Painel de ações -->
+      <div class="card" id="painel-acoes">
+        <div class="card-header">
+          <span class="card-title">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3"/></svg>
+            Ações do mês
+          </span>
         </div>
-    </div>
+        <div class="card-body--compact">
+          <p class="text-muted" style="margin-bottom:0.75rem;">Finalize a escala para travar edições e encerrar o mês.</p>
+          <div id="lista-acoes-mes"></div>
+        </div>
+      </div>
 
-    <!-- MODAL DE ENVIO WHATSAPP INDIVIDUAL -->
-    <div id="modal-whatsapp" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); align-items:center; justify-content:center; z-index: 1000;">
-        <div style="background:#fff; padding:25px; border-radius:8px; width:400px; max-width:90%; box-shadow: 0 5px 15px rgba(0,0,0,0.3);">
-            <h3 style="margin-top:0; color:#25D366;">Enviar Escala Individual</h3>
-            <p style="color:#555; font-size: 14px; margin-bottom: 15px;">Selecione o voluntário para gerar a mensagem personalizada com as datas exclusivas dele:</p>
-            
-            <select id="select-voluntario-whatsapp" style="width:100%; margin-bottom:20px; padding:10px;"></select>
-            
-            <input type="hidden" id="zap-ministerio-id">
-            <input type="hidden" id="zap-ministerio-nome">
-            
-            <div style="display:flex; justify-content:flex-end; gap:10px;">
-                <button onclick="fecharModalWhatsApp()" style="background-color:#95a5a6; color:white; border:none; padding:10px 15px; border-radius:4px; cursor:pointer;">Cancelar</button>
-                <button onclick="gerarMensagemWhatsApp()" style="background-color:#25D366; color:white; border:none; padding:10px 15px; border-radius:4px; cursor:pointer; font-weight:bold;">Abrir WhatsApp</button>
-            </div>
+    </main>
+  </div>
+
+  <!-- Modal: substituir voluntário -->
+  <div id="modal-editar" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-editar-titulo">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-editar-titulo">Substituir voluntário</span>
+        <button class="modal-close" onclick="fecharModal()" aria-label="Fechar">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="edit-info" class="modal-info"></div>
+        <div class="form-group">
+          <label class="form-label" for="select-novo-voluntario">Voluntário substituto</label>
+          <select id="select-novo-voluntario" class="form-control"></select>
         </div>
+      </div>
+      <input type="hidden" id="edit-escala-id">
+      <input type="hidden" id="edit-ministerio-id">
+      <input type="hidden" id="edit-funcao">
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="salvarEdicaoVaga()">Confirmar substituição</button>
+      </div>
     </div>
-    <script src="js/comum.js"></script>
-    <script src="js/escalas.js"></script>
+  </div>
+
+  <!-- Modal: enviar escala via WhatsApp -->
+  <div id="modal-whatsapp" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-whatsapp-titulo">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-whatsapp-titulo">Enviar escala individual</span>
+        <button class="modal-close" onclick="fecharModalWhatsApp()" aria-label="Fechar">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">Selecione o voluntário para gerar a mensagem com as datas exclusivas dele.</p>
+        <div class="form-group">
+          <label class="form-label" for="select-voluntario-whatsapp">Voluntário</label>
+          <select id="select-voluntario-whatsapp" class="form-control"></select>
+        </div>
+      </div>
+      <input type="hidden" id="zap-ministerio-id">
+      <input type="hidden" id="zap-ministerio-nome">
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="fecharModalWhatsApp()">Cancelar</button>
+        <button type="button" class="btn btn-whatsapp" onclick="gerarMensagemWhatsApp()">Abrir WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/layout.js"></script>
+  <script src="js/comum.js"></script>
+  <script src="js/escalas.js"></script>
+  <script>montarLayout('escalas');</script>
 </body>
 </html>

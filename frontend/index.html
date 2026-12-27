@@ -3,26 +3,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal IEQ - Menu Principal</title>
+  <title>Início — Portal IEQ</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="header">
-    <h1>Portal IEQ - Gestão de Escalas</h1>
-    <p>Painel Administrativo do Coordenador Ministerial</p>
-  </header>
 
-  <main class="container">
-    <section class="card menu-card">
-      <h2>O que você deseja fazer?</h2>
-      <div class="menu-botoes">
-        <a href="funcoes.html" class="btn btn-primary btn-menu">Cadastrar Função</a>
-        <a href="ministerios.html" class="btn btn-primary btn-menu">Cadastrar Ministério</a>
-        <a href="voluntarios.html" class="btn btn-primary btn-menu">Cadastrar Voluntário</a>
-        <a href="escalas.html" class="btn btn-primary btn-menu">Gerar Escalas</a>
+  <!-- Overlay mobile -->
+  <div id="mobile-overlay" class="mobile-overlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">IEQ</div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name">Portal IEQ</div>
+        <div class="sidebar-brand-sub">Gestão de Escalas</div>
       </div>
-    </section>
-  </main>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Menu</div>
+      <a href="index.html" class="nav-item" data-page="home">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M7 18v-6h6v6"/></svg></span>
+        <span class="nav-text">Início</span>
+      </a>
+      <a href="funcoes.html" class="nav-item" data-page="funcoes">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M5 17c0-2.76 2.24-5 5-5s5 2.24 5 5"/></svg></span>
+        <span class="nav-text">Funções</span>
+      </a>
+      <a href="ministerios.html" class="nav-item" data-page="ministerios">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="16" height="9" rx="1"/><path d="M5 9V6a1 1 0 011-1h8a1 1 0 011 1v3"/><path d="M10 3v3"/></svg></span>
+        <span class="nav-text">Ministérios</span>
+      </a>
+      <a href="voluntarios.html" class="nav-item" data-page="voluntarios">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><path d="M1 17c0-2.76 2.24-5 5-5h2"/><circle cx="14" cy="12" r="3"/><path d="M11 18.5c0-1.65 1.35-3 3-3s3 1.35 3 3"/></svg></span>
+        <span class="nav-text">Voluntários</span>
+      </a>
+      <a href="escalas.html" class="nav-item" data-page="escalas">
+        <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M14 2v4M6 2v4M3 9h14"/><path d="M7 13h2M11 13h2M7 16h2"/></svg></span>
+        <span class="nav-text">Escalas</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Recolher menu"></button>
+    </div>
+  </aside>
+
+  <!-- Área principal -->
+  <div class="page-body">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="btn btn-secondary btn-sm btn-mobile-menu" id="btn-mobile-menu" aria-label="Abrir menu">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+      </button>
+      <div class="topbar-title">
+        Início
+        <span class="topbar-subtitle"> — Painel de navegação</span>
+      </div>
+    </header>
+
+    <!-- Conteúdo -->
+    <main class="page-content">
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M7 18v-6h6v6"/></svg>
+            Painel Principal
+          </span>
+        </div>
+        <div class="card-body">
+          <p class="text-muted" style="margin-bottom:1.25rem;">Selecione uma área para gerenciar:</p>
+          <nav class="home-grid" aria-label="Áreas do sistema">
+            <a href="funcoes.html" class="home-card">
+              <span class="home-card-icon">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M5 17c0-2.76 2.24-5 5-5s5 2.24 5 5"/></svg>
+              </span>
+              <span class="home-card-body">
+                <strong>Funções</strong>
+                <small>Baixista, baterista, operador de áudio…</small>
+              </span>
+            </a>
+            <a href="ministerios.html" class="home-card">
+              <span class="home-card-icon">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="16" height="9" rx="1"/><path d="M5 9V6a1 1 0 011-1h8a1 1 0 011 1v3"/><path d="M10 3v3"/></svg>
+              </span>
+              <span class="home-card-body">
+                <strong>Ministérios</strong>
+                <small>Louvor, som, mídia e outros grupos</small>
+              </span>
+            </a>
+            <a href="voluntarios.html" class="home-card">
+              <span class="home-card-icon">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><path d="M1 17c0-2.76 2.24-5 5-5h2"/><circle cx="14" cy="12" r="3"/><path d="M11 18.5c0-1.65 1.35-3 3-3s3 1.35 3 3"/></svg>
+              </span>
+              <span class="home-card-body">
+                <strong>Voluntários</strong>
+                <small>Cadastro, funções e disponibilidade</small>
+              </span>
+            </a>
+            <a href="escalas.html" class="home-card">
+              <span class="home-card-icon">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M14 2v4M6 2v4M3 9h14"/><path d="M7 13h2M11 13h2M7 16h2"/></svg>
+              </span>
+              <span class="home-card-body">
+                <strong>Escalas</strong>
+                <small>Gerar e gerenciar escalas mensais</small>
+              </span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="js/layout.js"></script>
   <script src="js/comum.js"></script>
+  <script>montarLayout('home');</script>
 </body>
 </html>

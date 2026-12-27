@@ -152,16 +152,16 @@ function renderizarTabelaEscalas() {
                 
                 if (min.vagas_preenchidas && Array.isArray(min.vagas_preenchidas)) {
                     min.vagas_preenchidas.forEach(vaga => {
-                        const styleVago = vaga.nome === 'VAGO' ? 'color: red; font-weight: bold;' : '';
-                        
+                        const classeVago = vaga.nome === 'VAGO' ? 'vaga-nome--vago' : '';
+
                         let btnEditarHtml = '';
                         if (!min.finalizado) {
-                            btnEditarHtml = `<button class="btn-editar" onclick="abrirModalEditar('${culto._id}', '${min.ministerio_id}', '${vaga.funcao}', '${vaga.nome}', '${dataHorario}')">✏️ Editar</button>`;
+                            btnEditarHtml = `<button class="btn-editar" onclick="abrirModalEditar('${culto._id}', '${min.ministerio_id}', '${vaga.funcao}', '${vaga.nome}', '${dataHorario}')">Editar</button>`;
                         }
-                        
+
                         htmlVagas += `
                             <div class="vaga-item">
-                                <span><strong>${vaga.funcao}:</strong> <span style="${styleVago}">${vaga.nome}</span></span>
+                                <span><strong>${vaga.funcao}:</strong> <span class="${classeVago}">${vaga.nome}</span></span>
                                 ${btnEditarHtml}
                             </div>
                         `;
@@ -169,15 +169,15 @@ function renderizarTabelaEscalas() {
                 }
                 htmlVagas += '</div>';
 
-                const statusTxt = min.finalizado 
-                    ? '<span style="color:green; font-weight:bold;">✅ Salva</span>' 
-                    : '<span style="color:#f39c12; font-weight:bold;">⚠️ Rascunho</span>';
+                const statusTxt = min.finalizado
+                    ? '<span class="badge badge--salva">Salva</span>'
+                    : '<span class="badge badge--rascunho">Rascunho</span>';
 
                 tr.innerHTML = `
-                    <td style="vertical-align: middle; text-align: center;">${dataHorario}</td>
-                    <td style="vertical-align: middle; text-align: center;"><strong>${min.ministerio_nome}</strong></td>
+                    <td class="td-centro">${dataHorario}</td>
+                    <td class="td-centro"><strong>${min.ministerio_nome}</strong></td>
                     <td>${htmlVagas}</td>
-                    <td style="vertical-align: middle; text-align: center;">${statusTxt}</td>
+                    <td class="td-centro">${statusTxt}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -206,20 +206,20 @@ function renderizarPainelAcoes(ministeriosDoMes) {
         const div = document.createElement('div');
         div.className = 'linha-acao';
         
-        let statusHtml = dados.finalizado 
-            ? '<span style="color:green; font-weight:bold; margin-right:15px;">Status: ✅ Salva</span>' 
-            : '<span style="color:#f39c12; font-weight:bold; margin-right:15px;">Status: ⚠️ Rascunho</span>';
-        
+        let statusHtml = dados.finalizado
+            ? '<span class="badge badge--salva">Salva</span>'
+            : '<span class="badge badge--rascunho">Rascunho</span>';
+
         let botaoHtml = dados.finalizado
-            ? `<div style="display:flex; gap:10px;">
-                 <button style="background-color:#1ebea5; color:white; padding:8px 15px; border:none; border-radius:4px; cursor:pointer; font-weight:bold; font-size:13px;" onclick="compartilharWhatsAppCompleto('${id}', '${dados.nome}')">📲 Escala Ministério</button>
-                 <button style="background-color:#25D366; color:white; padding:8px 15px; border:none; border-radius:4px; cursor:pointer; font-weight:bold; font-size:13px;" onclick="abrirModalWhatsApp('${id}', '${dados.nome}')">📲 Escala Individual</button>
+            ? `<div class="acoes-linha">
+                 <button class="btn-acao btn-whatsapp-ministerio" onclick="compartilharWhatsAppCompleto('${id}', '${dados.nome}')">Enviar ao Ministério</button>
+                 <button class="btn-acao btn-whatsapp-individual" onclick="abrirModalWhatsApp('${id}', '${dados.nome}')">Enviar Individual</button>
                </div>`
-            : `<button class="btn-salvar-mes" onclick="finalizarMinisterioEscala('${id}')">💾 Salvar Escala do Mês</button>`;
+            : `<button class="btn-salvar-mes" onclick="finalizarMinisterioEscala('${id}')">Salvar Escala do Mês</button>`;
 
         div.innerHTML = `
-            <div style="font-size: 16px;"><strong>${dados.nome}</strong></div>
-            <div style="display:flex; align-items:center;">${statusHtml} ${botaoHtml}</div>
+            <div class="linha-acao-nome"><strong>${dados.nome}</strong></div>
+            <div class="linha-acao-controles">${statusHtml} ${botaoHtml}</div>
         `;
         listaAcoes.appendChild(div);
     });
@@ -229,7 +229,7 @@ function compartilharWhatsAppCompleto(ministerioId, nomeMinisterio) {
     const mesAtual = document.getElementById('input-mes').value;
     const anoAtual = document.getElementById('input-ano').value;
     
-    let mensagem = `🗓️ *ESCALA DO MÊS - ${nomeMinisterio.toUpperCase()}* (${mesAtual}/${anoAtual})\n\n`;
+    let mensagem = `*ESCALA DO MÊS - ${nomeMinisterio.toUpperCase()}* (${mesAtual}/${anoAtual})\n\n`;
 
     let encontrouCultos = false;
 
@@ -310,7 +310,7 @@ function gerarMensagemWhatsApp() {
         return;
     }
     
-    let mensagem = `Olá *${voluntarioNome}*! 👋\n\nSegue a sua escala exclusiva para o ministério *${nomeMinisterio.toUpperCase()}* (${mesAtual}/${anoAtual}):\n\n`;
+    let mensagem = `Olá *${voluntarioNome}*,\n\nSegue sua escala para o ministério *${nomeMinisterio.toUpperCase()}* (${mesAtual}/${anoAtual}):\n\n`;
     
     let encontrouVagas = false;
     
@@ -322,16 +322,16 @@ function gerarMensagemWhatsApp() {
             if (vagasDoVoluntario.length > 0) {
                 encontrouVagas = true;
                 const dataFormatada = formatarDataParaExtenso(culto.data_culto);
-                mensagem += `🗓️ *${dataFormatada} às ${culto.horario}*\n`;
+                mensagem += `*${dataFormatada} às ${culto.horario}*\n`;
                 vagasDoVoluntario.forEach(v => {
-                    mensagem += `   🔹 Função: ${v.funcao}\n`;
+                    mensagem += `  - Função: ${v.funcao}\n`;
                 });
                 mensagem += `\n`; 
             }
         }
     });
     
-    mensagem += `Deus te abençoe! 🙏`;
+    mensagem += `Deus abençoe seu serviço!`;
     
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(mensagem)}`;
     window.open(url, '_blank');

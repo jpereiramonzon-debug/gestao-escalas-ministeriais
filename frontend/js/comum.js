@@ -7,7 +7,7 @@
 
 // ---------- Avisos (substituem o alert) ----------
 const DURACAO_AVISO = { sucesso: 3500, aviso: 5000, erro: 6500 };
-const ICONE_AVISO = { sucesso: '✔', aviso: '!', erro: '✖' };
+const ICONE_AVISO = { sucesso: '✓', aviso: '!', erro: '✕' };
 
 function pegarContainerDeAvisos() {
   let container = document.getElementById('avisos');
