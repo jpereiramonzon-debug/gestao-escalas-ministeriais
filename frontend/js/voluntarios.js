@@ -110,12 +110,15 @@ async function salvarVoluntario(event) {
         avisar(`Marque ao menos uma função do ministério "${semFuncao.nome}" ou desmarque esse ministério.`, 'aviso'); return;
     }
 
+    // A tela não edita as restrições de data; na edição, mantém as que já existem.
+    const voluntarioAtual = todosVoluntarios.find(v => v._id === id);
+
     const voluntarioData = {
         nome: nome,
         ministerios: ministeriosSelecionados,
         funcoes: funcoesSelecionadas,
         disponibilidades: diasSelecionados, 
-        restricoes: []
+        restricoes: voluntarioAtual?.restricoes || []
     };
 
     try {

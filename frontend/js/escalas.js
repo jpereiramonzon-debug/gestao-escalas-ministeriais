@@ -144,6 +144,15 @@ async function carregarEscalas() {
     }
 }
 
+// Prepara um texto para ser passado em um onclick="..." do HTML. Sem isso,
+// nomes com apóstrofo ou aspas (ex.: D'Ávila) quebram o botão.
+function textoParaOnclick(texto) {
+    return JSON.stringify(String(texto ?? ''))
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;');
+}
+
 function renderizarTabelaEscalas() {
     const tbody = document.getElementById('tbody-escalas');
     if (!tbody) return;
@@ -180,7 +189,7 @@ function renderizarTabelaEscalas() {
 
                         let btnEditarHtml = '';
                         if (!min.finalizado) {
-                            btnEditarHtml = `<button class="btn-editar" onclick="abrirModalEditar('${culto._id}', '${min.ministerio_id}', '${vaga.funcao}', '${vaga.nome}', '${dataHorario}')">Editar</button>`;
+                            btnEditarHtml = `<button class="btn-editar" onclick="abrirModalEditar('${culto._id}', '${min.ministerio_id}', ${textoParaOnclick(vaga.funcao)}, ${textoParaOnclick(vaga.nome)}, '${dataHorario}')">Editar</button>`;
                         }
 
                         htmlVagas += `
