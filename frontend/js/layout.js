@@ -1,9 +1,3 @@
-/**
- * layout.js — comportamentos globais de navegação
- * Sidebar colapsável, overlay mobile, página ativa no nav.
- */
-
-// SVG icons inline (evita dependência externa)
 const ICONS = {
   home: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M7 18v-6h6v6"/></svg>`,
   funcoes: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M5 17c0-2.76 2.24-5 5-5s5 2.24 5 5"/></svg>`,
@@ -17,7 +11,6 @@ const ICONS = {
   search: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="5"/><path d="M15 15l-3-3"/></svg>`,
 };
 
-// Monta a sidebar completa via JS (único lugar para manter)
 function montarLayout(paginaAtiva) {
   const navItems = [
     { id: 'home',         label: 'Início',      href: 'index.html',       icon: ICONS.home },
@@ -36,11 +29,9 @@ function montarLayout(paginaAtiva) {
 
   if (!sidebar) return;
 
-  // Aplica estado salvo
   if (colapsado) sidebar.classList.add('collapsed');
   atualizarToggleIcon();
 
-  // Injeta ícones de busca nos search-box
   document.querySelectorAll('.search-box').forEach(box => {
     const icon = document.createElement('span');
     icon.className = 'search-box-icon';
@@ -49,12 +40,10 @@ function montarLayout(paginaAtiva) {
     box.prepend(icon);
   });
 
-  // Marca item ativo
   document.querySelectorAll('.nav-item').forEach(item => {
     if (item.dataset.page === paginaAtiva) item.classList.add('active');
   });
 
-  // Toggle sidebar (desktop)
   if (toggleBtn) {
     toggleBtn.addEventListener('click', () => {
       sidebar.classList.toggle('collapsed');
@@ -63,7 +52,6 @@ function montarLayout(paginaAtiva) {
     });
   }
 
-  // Mobile: abrir sidebar
   if (mobileMenuBtn) {
     mobileMenuBtn.addEventListener('click', () => {
       sidebar.classList.add('mobile-open');
@@ -71,12 +59,10 @@ function montarLayout(paginaAtiva) {
     });
   }
 
-  // Fechar ao clicar no overlay
   if (overlay) {
     overlay.addEventListener('click', fecharMobileSidebar);
   }
 
-  // Fechar ao pressionar Escape
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') fecharMobileSidebar();
   });

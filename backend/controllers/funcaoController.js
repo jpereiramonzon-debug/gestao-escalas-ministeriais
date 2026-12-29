@@ -1,9 +1,3 @@
-// Cadastro central de Funções (ex.: Baixista, Baterista, Operador de Áudio).
-// Existe para que o cadastro de Ministério (UC02) não dependa mais de
-// texto digitado livremente: o coordenador cadastra a função uma única
-// vez aqui, e depois só MARCA quais funções cada ministério exige.
-// Isso elimina na raiz o antigo bug de digitação (ex.: "Baixista" com
-// grafia diferente em cada ministério).
 import { getDB } from '../config/db.js';
 import { ObjectId } from 'mongodb';
 
@@ -71,10 +65,7 @@ export async function atualizarFuncao(req, res) {
       return res.status(404).json({ error: 'Função não encontrada.' });
     }
 
-    // Mantém consistência: se o nome da função mudou, atualiza também
-    // essa mesma string onde ela já está referenciada (funcoes_obrigatorias
-    // dos ministérios e funcoes dos voluntários), para não "quebrar" os
-    // vínculos existentes.
+    // Atualiza o nome nos ministérios e voluntários que usam a função
     if (funcaoAtual.nome !== nomeNovo) {
       await db.collection('ministerios').updateMany(
         { funcoes_obrigatorias: funcaoAtual.nome },

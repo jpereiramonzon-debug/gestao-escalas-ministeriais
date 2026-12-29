@@ -1,5 +1,4 @@
-// Atende ao Caso de Uso "Gerar escala automática" (UC03) e Requisitos
-// Funcionais RF03/RF04, aplicando as Regras de Negócio RN01 a RN05.
+// Caso de uso UC03 (RF03 e RF04, RN01 a RN05)
 import { getDB } from '../config/db.js';
 import { ObjectId } from 'mongodb';
 import { gerarCultosDoMes } from '../utils/cultos.js';
@@ -8,7 +7,6 @@ function possuiRestricao(voluntario, dataCulto) {
   return (voluntario.restricoes || []).includes(dataCulto);
 }
 
-// Compara textos ignorando maiúsculas e acentos ("TERÇA" = "Terça" = "terca").
 const semAcento = (texto) =>
   String(texto || '')
     .normalize('NFD')
@@ -16,10 +14,7 @@ const semAcento = (texto) =>
     .toLowerCase()
     .trim();
 
-// RN02: o voluntário marca os DIAS DA SEMANA em que pode servir (ex.: "Terça"
-// vale para todas as terças). Voluntário sem nenhum dia marcado é tratado
-// como sempre disponível. O domingo cobre os dois cultos do dia (19h30 e o
-// das 10h do primeiro domingo do mês).
+// RN02: sem dia marcado, o voluntário está sempre disponível
 function estaDisponivel(voluntario, culto) {
   if (!voluntario.disponibilidades || voluntario.disponibilidades.length === 0) {
     return true;
@@ -104,8 +99,6 @@ export async function statusDoMes(req, res) {
   }
 }
 
-// Escolhe os voluntários de um ministério para um culto, sem repetir quem já
-// está escalado nele (em qualquer ministério).
 function montarVagas(ministerio, cultoDoc, voluntarios, contagemDeEscalas) {
   const voluntariosJaUsados = new Set();
   cultoDoc.ministerios.forEach((min) => {
@@ -137,10 +130,7 @@ function montarVagas(ministerio, cultoDoc, voluntarios, contagemDeEscalas) {
   });
 }
 
-// Grava o bloco do ministério no culto. O filtro é conferido pelo banco no
-// momento da gravação: se outra geração simultânea (clique duplo ou outro
-// ministério) já mudou o culto, nada é gravado; o culto é relido e as vagas
-// são recalculadas. Devolve null se o ministério já estava no culto.
+// Só grava se o culto não mudou desde a leitura; se mudou, refaz as vagas
 async function gravarMinisterioNoCulto(db, ministerio, cultoInicial, voluntarios, contagemDeEscalas) {
   const TENTATIVAS = 10;
   let cultoDoc = cultoInicial;
@@ -367,7 +357,7 @@ export async function substituirVoluntarioNaVaga(req, res) {
     const novoId = novo_voluntario_id ? new ObjectId(novo_voluntario_id) : null;
     const ehEstaVaga = (min, vaga) => String(min.ministerio_id) === ministerioId && vaga.funcao === funcao;
 
-    // Uma pessoa só pode ocupar uma vaga por culto, em qualquer ministério.
+    // Uma pessoa ocupa só uma vaga por culto
     if (novoId) {
       for (const min of escala.ministerios) {
         const ocupada = min.vagas_preenchidas.find(
@@ -385,8 +375,6 @@ export async function substituirVoluntarioNaVaga(req, res) {
       min.vagas_preenchidas.some((vaga) => ehEstaVaga(min, vaga) && String(vaga.voluntario_id) === String(novoId))
     );
 
-    // Altera só esta vaga; o filtro confere de novo, na hora de gravar, se a
-    // pessoa não foi escalada no culto por outra alteração simultânea.
     const filtro = { _id: escala._id };
     if (novoId && !jaEstaNestaVaga) {
       filtro['ministerios.vagas_preenchidas.voluntario_id'] = { $ne: novoId };

@@ -1,5 +1,4 @@
-// Atende ao Caso de Uso UC01 (Manter Voluntários) e Requisito Funcional RF01
-// Modelagem NoSQL (Cap 4.4): Dados e disponibilidades como subdocumentos embutidos
+// Caso de uso UC01 (RF01)
 import { getDB } from '../config/db.js';
 import { ObjectId } from 'mongodb';
 
@@ -13,10 +12,7 @@ export async function listarVoluntarios(req, res) {
   }
 }
 
-// RNF04 - Validação em camada: confirma que todos os ministérios existem e
-// que cada função informada pertence a pelo menos um deles (evita
-// "Baixista no Diaconato" quando Baixista só existe no Louvor). Assim a
-// mesma pessoa serve em vários ministérios com um único cadastro.
+// RNF04: a função precisa existir em um dos ministérios informados
 async function validarMinisteriosEFuncoes(db, nomesMinisterios, funcoes) {
   const ministerios = await db
     .collection('ministerios')

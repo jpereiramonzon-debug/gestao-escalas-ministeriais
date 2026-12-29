@@ -1,4 +1,4 @@
-// Atende ao Caso de Uso UC02 (Manter Ministérios) e Requisito Funcional RF02
+// Caso de uso UC02 (RF02)
 import { getDB } from '../config/db.js';
 import { ObjectId } from 'mongodb';
 

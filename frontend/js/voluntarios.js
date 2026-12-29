@@ -42,8 +42,6 @@ function valoresMarcados(nomeDoCampo) {
     return Array.from(document.querySelectorAll(`input[name="${nomeDoCampo}"]:checked`)).map(cb => cb.value);
 }
 
-// Mostra as funções de todos os ministérios marcados. Ao marcar ou desmarcar
-// um ministério, as funções que já estavam marcadas são mantidas.
 function atualizarFuncoesNaTela(funcoesPreSelecionadas = valoresMarcados('funcao_apta')) {
     const nomesMarcados = valoresMarcados('ministerio');
     const container = document.getElementById('container-funcoes-voluntario');
@@ -55,7 +53,6 @@ function atualizarFuncoesNaTela(funcoesPreSelecionadas = valoresMarcados('funcao
         return;
     }
 
-    // função -> ministérios marcados que a utilizam
     const ministeriosPorFuncao = new Map();
     todosMinisterios.filter(m => nomesMarcados.includes(m.nome)).forEach(m => {
         (m.funcoes_obrigatorias || []).forEach(funcao => {
@@ -89,10 +86,8 @@ async function salvarVoluntario(event) {
     const nome = document.getElementById('nome').value;
     const ministeriosSelecionados = valoresMarcados('ministerio');
     
-    // Captura as funções marcadas
     const funcoesSelecionadas = valoresMarcados('funcao_apta');
 
-    // Captura os dias da semana marcados
     const checkboxesDias = document.querySelectorAll('input[name="disponibilidade"]:checked');
     const diasSelecionados = Array.from(checkboxesDias).map(cb => cb.value);
 
@@ -103,14 +98,13 @@ async function salvarVoluntario(event) {
         avisar('Selecione pelo menos uma função apta para o voluntário.', 'aviso'); return;
     }
 
-    // Sem função em um dos ministérios, a pessoa nunca seria escalada nele.
     const semFuncao = todosMinisterios.find(m => ministeriosSelecionados.includes(m.nome)
         && !(m.funcoes_obrigatorias || []).some(funcao => funcoesSelecionadas.includes(funcao)));
     if (semFuncao) {
         avisar(`Marque ao menos uma função do ministério "${semFuncao.nome}" ou desmarque esse ministério.`, 'aviso'); return;
     }
 
-    // A tela não edita as restrições de data; na edição, mantém as que já existem.
+    // Mantém as restrições já cadastradas
     const voluntarioAtual = todosVoluntarios.find(v => v._id === id);
 
     const voluntarioData = {
@@ -171,7 +165,6 @@ function renderizarVoluntarios(voluntarios) {
         const minText = (vol.ministerios || []).join(', ');
         const funcText = (vol.funcoes || []).join(', ');
         
-        // Se a lista estiver vazia, escreve "Sempre Disponível", se não, junta os dias com vírgula
         let dispText = (vol.disponibilidades && vol.disponibilidades.length > 0) 
             ? vol.disponibilidades.join(', ') 
             : 'Sempre Disponível';
@@ -218,10 +211,8 @@ function editarVoluntario(id) {
         cb.checked = (vol.ministerios || []).includes(cb.value);
     });
 
-    // Carrega as funções na tela e já marca as que o voluntário possui
     atualizarFuncoesNaTela(vol.funcoes || []);
 
-    // Marca os dias da semana corretos
     const checkboxesDias = document.querySelectorAll('input[name="disponibilidade"]');
     checkboxesDias.forEach(cb => {
         cb.checked = vol.disponibilidades && vol.disponibilidades.includes(cb.value);
@@ -236,10 +227,8 @@ function cancelarEdicao() {
     document.getElementById('form-voluntario').reset();
     document.getElementById('edit-id').value = '';
     
-    // Limpa a tela de funções
     document.getElementById('container-funcoes-voluntario').innerHTML = '<em style="color: #888;">Marque um ministério acima para carregar as funções...</em>';
     
-    // Desmarca todos os dias
     const checkboxesDias = document.querySelectorAll('input[name="disponibilidade"]');
     checkboxesDias.forEach(cb => cb.checked = false);
 

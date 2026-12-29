@@ -1,7 +1,6 @@
 let todosVoluntarios = [];
 let cultosAtuais = []; 
 
-// A tela abre no mês atual (o usuário pode trocar depois).
 function preencherMesAtual() {
     const hoje = new Date();
     const inputAno = document.getElementById('input-ano');
@@ -63,7 +62,6 @@ async function carregarMinisteriosParaEscala() {
     }
 }
 
-// Evita gerar duas vezes com um clique duplo.
 let gerandoEscala = false;
 
 function travarBotaoGerar(travado) {
@@ -144,8 +142,7 @@ async function carregarEscalas() {
     }
 }
 
-// Prepara um texto para ser passado em um onclick="..." do HTML. Sem isso,
-// nomes com apóstrofo ou aspas (ex.: D'Ávila) quebram o botão.
+// Permite apóstrofo e aspas nos nomes
 function textoParaOnclick(texto) {
     return JSON.stringify(String(texto ?? ''))
         .replace(/&/g, '&amp;')
@@ -401,8 +398,6 @@ async function finalizarMinisterioEscala(ministerioId) {
     }
 }
 
-// Onde a pessoa já está neste culto, fora da vaga que está sendo editada.
-// Compara também pelo nome, para apontar cadastros repetidos da mesma pessoa.
 function vagaOcupadaNoCulto(voluntario, escalaId, ministerioId, funcao) {
     const culto = cultosAtuais.find(c => c._id === escalaId);
     const nome = (voluntario.nome || '').trim().toLowerCase();

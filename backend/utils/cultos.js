@@ -1,6 +1,4 @@
-// Gera automaticamente as datas de culto do mês, conforme calendário fixo:
-// Terças, Sextas e Domingos às 19:30, mais um culto extra às 10:00
-// no primeiro Domingo de cada mês.
+// Terças, sextas e domingos às 19:30; no primeiro domingo, também às 10:00
 
 const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 

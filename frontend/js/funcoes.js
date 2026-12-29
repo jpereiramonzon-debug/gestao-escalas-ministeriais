@@ -1,8 +1,3 @@
-// CRUD de Funções (ex.: Baixista, Baterista, Operador de Áudio).
-// Usado apenas na página funcoes.html.
-// As funções cadastradas aqui alimentam os checkboxes de "Funções
-// Obrigatórias" na tela de Ministérios.
-
 let todasFuncoes = [];
 
 document.addEventListener('DOMContentLoaded', () => {
