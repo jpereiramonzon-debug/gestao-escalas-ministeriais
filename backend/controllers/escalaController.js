@@ -104,6 +104,84 @@ export async function statusDoMes(req, res) {
   }
 }
 
+// Escolhe os voluntários de um ministério para um culto, sem repetir quem já
+// está escalado nele (em qualquer ministério).
+function montarVagas(ministerio, cultoDoc, voluntarios, contagemDeEscalas) {
+  const voluntariosJaUsados = new Set();
+  cultoDoc.ministerios.forEach((min) => {
+    min.vagas_preenchidas.forEach((vaga) => {
+      if (vaga.voluntario_id) voluntariosJaUsados.add(String(vaga.voluntario_id));
+    });
+  });
+
+  const culto = { data: cultoDoc.data_culto, diaSemana: cultoDoc.dia_semana, horario: cultoDoc.horario };
+
+  return ministerio.funcoes_obrigatorias.map((funcao) => {
+    const candidatos = voluntarios.filter((voluntario) => {
+      const pertenceAoMinisterio = (voluntario.ministerios || []).includes(ministerio.nome);
+      const temAFuncao = (voluntario.funcoes || []).includes(funcao);
+      const disponivel = estaDisponivel(voluntario, culto);
+      const semRestricao = !possuiRestricao(voluntario, culto.data);
+      const naoUsadoAinda = !voluntariosJaUsados.has(String(voluntario._id));
+
+      return pertenceAoMinisterio && temAFuncao && disponivel && semRestricao && naoUsadoAinda;
+    });
+
+    if (candidatos.length === 0) {
+      return { funcao, voluntario_id: null, nome: 'VAGO' };
+    }
+
+    const escolhido = escolherPorEquidade(candidatos, contagemDeEscalas);
+    voluntariosJaUsados.add(String(escolhido._id));
+    return { funcao, voluntario_id: escolhido._id, nome: escolhido.nome };
+  });
+}
+
+// Grava o bloco do ministério no culto. O filtro é conferido pelo banco no
+// momento da gravação: se outra geração simultânea (clique duplo ou outro
+// ministério) já mudou o culto, nada é gravado; o culto é relido e as vagas
+// são recalculadas. Devolve null se o ministério já estava no culto.
+async function gravarMinisterioNoCulto(db, ministerio, cultoInicial, voluntarios, contagemDeEscalas) {
+  const TENTATIVAS = 10;
+  let cultoDoc = cultoInicial;
+
+  for (let tentativa = 0; tentativa < TENTATIVAS; tentativa++) {
+    const jaExisteEsteMinisterio = cultoDoc.ministerios.some(
+      (min) => String(min.ministerio_id) === String(ministerio._id)
+    );
+    if (jaExisteEsteMinisterio) return null;
+
+    const vagasPreenchidas = montarVagas(ministerio, cultoDoc, voluntarios, contagemDeEscalas);
+    const idsEscolhidos = vagasPreenchidas.filter((vaga) => vaga.voluntario_id).map((vaga) => vaga.voluntario_id);
+
+    const gravacao = await db.collection('escalas').updateOne(
+      {
+        _id: cultoDoc._id,
+        'ministerios.ministerio_id': { $ne: ministerio._id },
+        'ministerios.vagas_preenchidas.voluntario_id': { $nin: idsEscolhidos }
+      },
+      {
+        $push: {
+          ministerios: {
+            ministerio_id: ministerio._id,
+            ministerio_nome: ministerio.nome,
+            vagas_preenchidas: vagasPreenchidas,
+            finalizado: false
+          }
+        },
+        $set: { atualizado_em: new Date() }
+      }
+    );
+
+    if (gravacao.matchedCount === 1) return vagasPreenchidas;
+
+    cultoDoc = await db.collection('escalas').findOne({ _id: cultoDoc._id });
+    if (!cultoDoc) break;
+  }
+
+  throw new Error('Não foi possível gravar o ministério no culto: a escala está sendo alterada ao mesmo tempo.');
+}
+
 export async function gerarParaMinisterio(req, res) {
   try {
     const { ano, mes, ministerio_id } = req.body;
@@ -126,59 +204,18 @@ export async function gerarParaMinisterio(req, res) {
     const resultado = [];
 
     for (const cultoDoc of cultosDoMes) {
-      const jaExisteEsteMinisterio = cultoDoc.ministerios.some(
-        (min) => String(min.ministerio_id) === String(ministerio._id)
-      );
-      
-      if (jaExisteEsteMinisterio) {
+      const vagasPreenchidas = await gravarMinisterioNoCulto(db, ministerio, cultoDoc, voluntarios, contagemDeEscalas);
+
+      if (!vagasPreenchidas) {
         resultado.push({ data_culto: cultoDoc.data_culto, horario: cultoDoc.horario, aviso: 'Já processado, pulado.' });
         continue;
       }
 
-      const voluntariosJaUsados = new Set();
-      cultoDoc.ministerios.forEach((min) => {
-        min.vagas_preenchidas.forEach((vaga) => {
-          if (vaga.voluntario_id) voluntariosJaUsados.add(String(vaga.voluntario_id));
-        });
+      vagasPreenchidas.forEach((vaga) => {
+        if (!vaga.voluntario_id) return;
+        const id = String(vaga.voluntario_id);
+        contagemDeEscalas.set(id, (contagemDeEscalas.get(id) || 0) + 1);
       });
-
-      const culto = { data: cultoDoc.data_culto, diaSemana: cultoDoc.dia_semana, horario: cultoDoc.horario };
-      const vagasPreenchidas = [];
-
-      for (const funcao of ministerio.funcoes_obrigatorias) {
-        const candidatos = voluntarios.filter((voluntario) => {
-          const pertenceAoMinisterio = (voluntario.ministerios || []).includes(ministerio.nome);
-          const temAFuncao = (voluntario.funcoes || []).includes(funcao);
-          const disponivel = estaDisponivel(voluntario, culto);
-          const semRestricao = !possuiRestricao(voluntario, culto.data);
-          const naoUsadoAinda = !voluntariosJaUsados.has(String(voluntario._id));
-
-          return pertenceAoMinisterio && temAFuncao && disponivel && semRestricao && naoUsadoAinda;
-        });
-
-        if (candidatos.length === 0) {
-          vagasPreenchidas.push({ funcao, voluntario_id: null, nome: 'VAGO' });
-          continue;
-        }
-
-        const escolhido = escolherPorEquidade(candidatos, contagemDeEscalas);
-
-        vagasPreenchidas.push({ funcao, voluntario_id: escolhido._id, nome: escolhido.nome });
-        voluntariosJaUsados.add(String(escolhido._id));
-        contagemDeEscalas.set(String(escolhido._id), (contagemDeEscalas.get(String(escolhido._id)) || 0) + 1);
-      }
-
-      const blocoMinisterio = {
-        ministerio_id: ministerio._id,
-        ministerio_nome: ministerio.nome,
-        vagas_preenchidas: vagasPreenchidas,
-        finalizado: false
-      };
-
-      await db.collection('escalas').updateOne(
-        { _id: cultoDoc._id },
-        { $push: { ministerios: blocoMinisterio }, $set: { atualizado_em: new Date() } }
-      );
 
       resultado.push({ data_culto: cultoDoc.data_culto, horario: cultoDoc.horario, vagas_preenchidas: vagasPreenchidas });
     }
@@ -327,25 +364,50 @@ export async function substituirVoluntarioNaVaga(req, res) {
       });
     }
 
-    const ministerios = escala.ministerios.map((min) => {
-      if (String(min.ministerio_id) !== ministerioId) return min;
+    const novoId = novo_voluntario_id ? new ObjectId(novo_voluntario_id) : null;
+    const ehEstaVaga = (min, vaga) => String(min.ministerio_id) === ministerioId && vaga.funcao === funcao;
 
-      const vagas = min.vagas_preenchidas.map((vaga) => {
-        if (vaga.funcao !== funcao) return vaga;
-        return {
-          funcao,
-          voluntario_id: novo_voluntario_id ? new ObjectId(novo_voluntario_id) : null,
-          nome: novo_nome || 'VAGO'
-        };
-      });
+    // Uma pessoa só pode ocupar uma vaga por culto, em qualquer ministério.
+    if (novoId) {
+      for (const min of escala.ministerios) {
+        const ocupada = min.vagas_preenchidas.find(
+          (vaga) => String(vaga.voluntario_id) === String(novoId) && !ehEstaVaga(min, vaga)
+        );
+        if (ocupada) {
+          return res.status(400).json({
+            error: `${ocupada.nome} já está neste culto: ${min.ministerio_nome} (${ocupada.funcao}). Escolha outra pessoa.`
+          });
+        }
+      }
+    }
 
-      return { ...min, vagas_preenchidas: vagas };
-    });
-
-    await db.collection('escalas').updateOne(
-      { _id: new ObjectId(escalaId) },
-      { $set: { ministerios, editado_em: new Date() } }
+    const jaEstaNestaVaga = novoId && escala.ministerios.some((min) =>
+      min.vagas_preenchidas.some((vaga) => ehEstaVaga(min, vaga) && String(vaga.voluntario_id) === String(novoId))
     );
+
+    // Altera só esta vaga; o filtro confere de novo, na hora de gravar, se a
+    // pessoa não foi escalada no culto por outra alteração simultânea.
+    const filtro = { _id: escala._id };
+    if (novoId && !jaEstaNestaVaga) {
+      filtro['ministerios.vagas_preenchidas.voluntario_id'] = { $ne: novoId };
+    }
+
+    const gravacao = await db.collection('escalas').updateOne(
+      filtro,
+      {
+        $set: {
+          'ministerios.$[min].vagas_preenchidas.$[vaga]': { funcao, voluntario_id: novoId, nome: novo_nome || 'VAGO' },
+          editado_em: new Date()
+        }
+      },
+      { arrayFilters: [{ 'min.ministerio_id': new ObjectId(ministerioId) }, { 'vaga.funcao': funcao }] }
+    );
+
+    if (gravacao.matchedCount === 0) {
+      return res.status(400).json({
+        error: 'Esta pessoa acabou de ser escalada neste culto. Atualize a página e escolha outra.'
+      });
+    }
 
     res.status(200).json({ message: 'Vaga atualizada com sucesso.' });
   } catch (error) {

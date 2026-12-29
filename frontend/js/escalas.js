@@ -63,7 +63,18 @@ async function carregarMinisteriosParaEscala() {
     }
 }
 
+// Evita gerar duas vezes com um clique duplo.
+let gerandoEscala = false;
+
+function travarBotaoGerar(travado) {
+    gerandoEscala = travado;
+    const botao = document.querySelector('button[onclick="gerarEscala()"]');
+    if (botao) botao.disabled = travado;
+}
+
 async function gerarEscala() {
+    if (gerandoEscala) return;
+
     const select = document.getElementById('select-ministerio-gerar');
     const inputAno = document.getElementById('input-ano');
     const inputMes = document.getElementById('input-mes');
@@ -79,6 +90,7 @@ async function gerarEscala() {
         return;
     }
 
+    travarBotaoGerar(true);
     try {
         const response = await fetch('/api/escalas/gerar', {
             method: 'POST',
@@ -97,6 +109,8 @@ async function gerarEscala() {
     } catch (error) {
         console.error('Erro ao gerar escala:', error);
         alert(`Erro de conexão ao tentar gerar a escala.`);
+    } finally {
+        travarBotaoGerar(false);
     }
 }
 
@@ -378,6 +392,25 @@ async function finalizarMinisterioEscala(ministerioId) {
     }
 }
 
+// Onde a pessoa já está neste culto, fora da vaga que está sendo editada.
+// Compara também pelo nome, para apontar cadastros repetidos da mesma pessoa.
+function vagaOcupadaNoCulto(voluntario, escalaId, ministerioId, funcao) {
+    const culto = cultosAtuais.find(c => c._id === escalaId);
+    const nome = (voluntario.nome || '').trim().toLowerCase();
+    let mesmoNome = null;
+
+    for (const min of culto?.ministerios || []) {
+        for (const vaga of min.vagas_preenchidas || []) {
+            if (!vaga.voluntario_id) continue;
+            if (min.ministerio_id === ministerioId && vaga.funcao === funcao) continue;
+            const local = `${min.ministerio_nome} - ${vaga.funcao}`;
+            if (vaga.voluntario_id === voluntario._id) return { local, mesmoCadastro: true };
+            if ((vaga.nome || '').trim().toLowerCase() === nome) mesmoNome = { local, mesmoCadastro: false };
+        }
+    }
+    return mesmoNome;
+}
+
 function abrirModalEditar(escalaId, ministerioId, funcao, nomeAtual, dataHorario) {
     document.getElementById('edit-escala-id').value = escalaId;
     document.getElementById('edit-ministerio-id').value = ministerioId;
@@ -405,6 +438,14 @@ function abrirModalEditar(escalaId, ministerioId, funcao, nomeAtual, dataHorario
             const option = document.createElement('option');
             option.value = vol._id;
             option.textContent = vol.nome;
+
+            const ocupada = vagaOcupadaNoCulto(vol, escalaId, ministerioId, funcao);
+            if (ocupada?.mesmoCadastro) {
+                option.textContent += ` (já escalado: ${ocupada.local})`;
+                option.disabled = true;
+            } else if (ocupada) {
+                option.textContent += ` (atenção: mesmo nome em ${ocupada.local})`;
+            }
             select.appendChild(option);
         });
     }

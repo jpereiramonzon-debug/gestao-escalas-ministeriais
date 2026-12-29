@@ -13,24 +13,28 @@ export async function listarVoluntarios(req, res) {
   }
 }
 
-// RNF04 - Validação em camada: confirma que o ministério existe e que
-// todas as funções informadas realmente pertencem a ele (evita
-// "Baixista no Diaconato" quando Baixista só existe no Louvor).
-async function validarMinisterioEFuncoes(db, nomeMinisterio, funcoes) {
-  const ministerio = await db.collection('ministerios').findOne({ nome: nomeMinisterio });
+// RNF04 - Validação em camada: confirma que todos os ministérios existem e
+// que cada função informada pertence a pelo menos um deles (evita
+// "Baixista no Diaconato" quando Baixista só existe no Louvor). Assim a
+// mesma pessoa serve em vários ministérios com um único cadastro.
+async function validarMinisteriosEFuncoes(db, nomesMinisterios, funcoes) {
+  const ministerios = await db
+    .collection('ministerios')
+    .find({ nome: { $in: nomesMinisterios } })
+    .toArray();
 
-  if (!ministerio) {
-    return { valido: false, erro: `O ministério "${nomeMinisterio}" não existe. Cadastre-o antes.` };
+  const inexistente = nomesMinisterios.find((nome) => !ministerios.some((min) => min.nome === nome));
+  if (inexistente) {
+    return { valido: false, erro: `O ministério "${inexistente}" não existe. Cadastre-o antes.` };
   }
 
-  const funcoesInvalidas = (funcoes || []).filter(
-    (funcao) => !ministerio.funcoes_obrigatorias.includes(funcao)
-  );
+  const funcoesPermitidas = [...new Set(ministerios.flatMap((min) => min.funcoes_obrigatorias))];
+  const funcoesInvalidas = (funcoes || []).filter((funcao) => !funcoesPermitidas.includes(funcao));
 
   if (funcoesInvalidas.length > 0) {
     return {
       valido: false,
-      erro: `As funções [${funcoesInvalidas.join(', ')}] não existem no ministério "${nomeMinisterio}". Funções cadastradas nesse ministério: [${ministerio.funcoes_obrigatorias.join(', ')}]`
+      erro: `As funções [${funcoesInvalidas.join(', ')}] não existem em [${nomesMinisterios.join(', ')}]. Funções cadastradas: [${funcoesPermitidas.join(', ')}]`
     };
   }
 
@@ -47,11 +51,9 @@ export async function criarVoluntario(req, res) {
 
     const db = getDB();
 
-    for (const nomeMinisterio of ministerios) {
-      const validacao = await validarMinisterioEFuncoes(db, nomeMinisterio, funcoes);
-      if (!validacao.valido) {
-        return res.status(400).json({ error: validacao.erro });
-      }
+    const validacao = await validarMinisteriosEFuncoes(db, ministerios, funcoes);
+    if (!validacao.valido) {
+      return res.status(400).json({ error: validacao.erro });
     }
 
     const novoVoluntario = {
@@ -81,11 +83,9 @@ export async function atualizarVoluntario(req, res) {
 
     const db = getDB();
 
-    for (const nomeMinisterio of ministerios) {
-      const validacao = await validarMinisterioEFuncoes(db, nomeMinisterio, funcoes);
-      if (!validacao.valido) {
-        return res.status(400).json({ error: validacao.erro });
-      }
+    const validacao = await validarMinisteriosEFuncoes(db, ministerios, funcoes);
+    if (!validacao.valido) {
+      return res.status(400).json({ error: validacao.erro });
     }
 
     const resultado = await db.collection('voluntarios').updateOne(
